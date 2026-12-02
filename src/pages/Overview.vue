@@ -3,11 +3,16 @@ import { computed } from 'vue'
 import { meta } from '../core/workspace'
 import { evaluate } from '../domain/analysis'
 import { scenarios } from '../domain/controls'
-import { useWorkspace } from '../store'
+import { deductHeld, limitsOf } from '../domain/resources'
+import { useWorkspace, workspace } from '../store'
 import PlotPanel from '../components/PlotPanel.vue'
 
 const app = useWorkspace()
-const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.items, scenarios[0].values))
+const current = computed(() => {
+  if (app.state.runs[0]) return app.state.runs[0].result
+  const held = workspace.occupancy(app.state)
+  return evaluate(app.state.items, scenarios[0].values, deductHeld(limitsOf(app.state.items, scenarios[0].values), held.benchUsed, held.partUsed))
+})
 </script>
 
 <template>

@@ -16,6 +16,11 @@ const group = ref('')
 const edited = ref<Item>()
 const editable = computed(() => app.state.role === 'operator')
 const visible = computed(() => matchingRecords(app.state.items, query.value, group.value))
+const occupied = computed(() => {
+  const map: Record<string, string> = {}
+  for (const [itemId, held] of workspace.occupancy(app.state).occupied) map[itemId] = held.benchName
+  return map
+})
 </script>
 
 <template>
@@ -31,7 +36,7 @@ const visible = computed(() => matchingRecords(app.state.items, query.value, gro
         </label>
         <small>{{ visible.length }} / {{ app.state.items.length }} 条</small>
       </div>
-      <RecordTable :items="visible" :fields="fields" :editable="editable" @edit="edited = $event" />
+      <RecordTable :items="visible" :fields="fields" :editable="editable" :occupancy="occupied" @edit="edited = $event" />
     </section>
     <RecordEditor v-if="edited && editable" :source="edited" :on-save="workspace.save" :on-remove="workspace.remove" @close="edited = undefined" />
   </main>
